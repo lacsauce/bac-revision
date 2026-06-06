@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Révision BAC</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0e17;
+    --surface: #1a1828;
+    --surface2: #221f35;
+    --border: rgba(255,255,255,0.07);
+    --text: #fffffe;
+    --muted: #a7a9be;
+    --accent-math: #ff8906;
+    --accent-philo: #e53170;
+    --accent-math-soft: rgba(255,137,6,0.12);
+    --accent-philo-soft: rgba(229,49,112,0.12);
+    --gold: #f9bc60;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:'DM Sans',sans-serif; min-height:100vh; overflow-x:hidden; }
+
+  /* BG texture */
+  body::before {
+    content:''; position:fixed; inset:0; pointer-events:none;
+    background: radial-gradient(ellipse 80% 50% at 20% 10%, rgba(229,49,112,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 40% at 80% 80%, rgba(255,137,6,0.06) 0%, transparent 60%);
+    z-index:0;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position:relative; z-index:10;
+    padding: 32px 40px 24px;
+    border-bottom: 1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px;
+  }
+  .logo { display:flex; align-items:center; gap:14px; }
+  .logo-icon { width:44px; height:44px; border-radius:12px; background:linear-gradient(135deg,var(--accent-philo),var(--accent-math)); display:grid; place-items:center; font-size:20px; }
+  .logo-text { font-family:'Playfair Display',serif; font-size:22px; font-weight:700; letter-spacing:-0.3px; }
+  .logo-sub { font-size:12px; color:var(--muted); letter-spacing:2px; text-transform:uppercase; margin-top:1px; }
+
+  /* Subject tabs */
+  .subject-tabs { display:flex; gap:8px; background:var(--surface); padding:6px; border-radius:14px; border:1px solid var(--border); }
+  .tab-btn {
+    padding:8px 22px; border-radius:10px; border:none; cursor:pointer;
+    font-family:'DM Sans',sans-serif; font-weight:500; font-size:14px;
+    transition:all .25s; color:var(--muted); background:transparent;
+  }
+  .tab-btn.active-math { background:var(--accent-math); color:#0f0e17; }
+  .tab-btn.active-philo { background:var(--accent-philo); color:#fff; }
+  .tab-btn:hover:not(.active-math):not(.active-philo) { color:var(--text); background:var(--surface2); }
+
+  /* ── MAIN LAYOUT ── */
+  .main { display:flex; min-height: calc(100vh - 90px); position:relative; z-index:1; }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width:270px; flex-shrink:0;
+    border-right:1px solid var(--border);
+    padding:24px 0;
+    overflow-y:auto;
+    position:sticky; top:0; height:calc(100vh - 90px);
+  }
+  .sidebar-section { margin-bottom:8px; }
+  .sidebar-label {
+    padding:6px 20px; font-size:10px; letter-spacing:2.5px; text-transform:uppercase;
+    color:var(--muted); font-weight:600;
+  }
+  .sidebar-item {
+    display:flex; align-items:center; gap:10px;
+    padding:10px 20px; cursor:pointer;
+    font-size:13.5px; color:var(--muted); transition:all .2s;
+    border-left:2px solid transparent;
+    line-height:1.3;
+  }
+  .sidebar-item:hover { color:var(--text); background:var(--surface2); }
+  .sidebar-item.active-math { color:var(--accent-math); border-left-color:var(--accent-math); background:var(--accent-math-soft); }
+  .sidebar-item.active-philo { color:var(--accent-philo); border-left-color:var(--accent-philo); background:var(--accent-philo-soft); }
+  .sidebar-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+  .dot-math { background:var(--accent-math); }
+  .dot-philo { background:var(--accent-philo); }
+
+  /* ── CONTENT ── */
+  .content { flex:1; padding:36px 44px; overflow-y:auto; }
+
+  .chapter-header {
+    margin-bottom:32px;
+    padding-bottom:24px;
+    border-bottom:1px solid var(--border);
+  }
+  .chapter-tag {
+    display:inline-flex; align-items:center; gap:6px;
+    padding:4px 12px; border-radius:20px; font-size:11px; font-weight:600;
+    letter-spacing:1.5px; text-transform:uppercase; margin-bottom:14px;
+  }
+  .tag-math { background:var(--accent-math-soft); color:var(--accent-math); border:1px solid rgba(255,137,6,0.3); }
+  .tag-philo { background:var(--accent-philo-soft); color:var(--accent-philo); border:1px solid rgba(229,49,112,0.3); }
+  .chapter-title {
+    font-family:'Playfair Display',serif; font-size:32px; font-weight:700;
+    line-height:1.2; margin-bottom:8px;
+  }
+  .chapter-desc { color:var(--muted); font-size:14px; line-height:1.6; max-width:600px; }
+
+  /* Cards grid */
+  .cards-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; margin-bottom:32px; }
+
+  .notion-card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding:20px 22px; cursor:pointer;
+    transition:all .25s; position:relative; overflow:hidden;
+  }
+  .notion-card::before {
+    content:''; position:absolute; inset:0; opacity:0; transition:.25s;
+    background:linear-gradient(135deg,var(--accent-math-soft),transparent);
+  }
+  .notion-card.philo-card::before { background:linear-gradient(135deg,var(--accent-philo-soft),transparent); }
+  .notion-card:hover::before { opacity:1; }
+  .notion-card:hover { border-color:rgba(255,137,6,0.3); transform:translateY(-2px); box-shadow:0 8px 32px rgba(0,0,0,0.3); }
+  .notion-card.philo-card:hover { border-color:rgba(229,49,112,0.3); }
+  .card-icon { font-size:24px; margin-bottom:10px; }
+  .card-title { font-weight:600; font-size:15px; margin-bottom:6px; }
+  .card-preview { font-size:12.5px; color:var(--muted); line-height:1.5; }
+  .card-meta { display:flex; align-items:center; gap:8px; margin-top:12px; }
+  .card-badge {
+    font-size:10px; padding:2px 8px; border-radius:10px; font-weight:600;
+    letter-spacing:.5px;
+  }
+  .badge-math { background:var(--accent-math-soft); color:var(--accent-math); }
+  .badge-philo { background:var(--accent-philo-soft); color:var(--accent-philo); }
+
+  /* ── DETAIL VIEW ── */
+  .detail-view { display:none; }
+  .detail-view.open { display:block; }
+  .back-btn {
+    display:inline-flex; align-items:center; gap:8px;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:10px; padding:8px 16px; cursor:pointer;
+    font-size:13px; color:var(--muted); margin-bottom:28px;
+    transition:all .2s; font-family:'DM Sans',sans-serif;
+  }
+  .back-btn:hover { color:var(--text); border-color:rgba(255,255,255,0.15); }
+
+  /* Notion sections */
+  .notion-section { margin-bottom:28px; }
+  .notion-section-title {
+    font-size:11px; letter-spacing:2px; text-transform:uppercase;
+    color:var(--muted); font-weight:600; margin-bottom:14px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .notion-section-title::after { content:''; flex:1; height:1px; background:var(--border); }
+
+  /* Definition block */
+  .def-block {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:12px; padding:18px 20px; margin-bottom:10px;
+    border-left:3px solid var(--accent-math);
+  }
+  .def-block.philo { border-left-color:var(--accent-philo); }
+  .def-term { font-weight:600; font-size:14px; margin-bottom:5px; }
+  .def-text { font-size:13.5px; color:var(--muted); line-height:1.65; }
+
+  /* Philosopher / author cards */
+  .author-row { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px; }
+  .author-card {
+    background:var(--surface2); border:1px solid var(--border);
+    border-radius:12px; padding:16px; position:relative; overflow:hidden;
+  }
+  .author-name { font-weight:600; font-size:14px; margin-bottom:4px; }
+  .author-era { font-size:11px; color:var(--accent-philo); margin-bottom:8px; font-style:italic; }
+  .author-idea { font-size:12.5px; color:var(--muted); line-height:1.5; }
+
+  /* Formula / method blocks */
+  .formula-block {
+    background:linear-gradient(135deg,rgba(255,137,6,0.08),rgba(255,137,6,0.03));
+    border:1px solid rgba(255,137,6,0.2); border-radius:12px;
+    padding:18px 20px; margin-bottom:10px; font-family:monospace; font-size:14px;
+    line-height:1.8;
+  }
+  .formula-title { font-family:'DM Sans',sans-serif; font-weight:600; font-size:13px; color:var(--accent-math); margin-bottom:10px; }
+
+  /* Method steps */
+  .method-steps { display:flex; flex-direction:column; gap:10px; }
+  .method-step {
+    display:flex; gap:14px; align-items:flex-start;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:12px; padding:14px 16px;
+  }
+  .step-num {
+    width:26px; height:26px; border-radius:8px; flex-shrink:0;
+    background:var(--accent-math); color:#0f0e17;
+    display:grid; place-items:center; font-weight:700; font-size:12px;
+  }
+  .step-num.philo { background:var(--accent-philo); color:#fff; }
+  .step-content { flex:1; }
+  .step-title { font-weight:600; font-size:13.5px; margin-bottom:3px; }
+  .step-desc { font-size:12.5px; color:var(--muted); line-height:1.5; }
+
+  /* Quote */
+  .quote-block {
+    border-left:3px solid var(--gold);
+    padding:14px 20px; margin:16px 0;
+    background:rgba(249,188,96,0.05);
+    border-radius:0 10px 10px 0;
+  }
+  .quote-text { font-family:'Playfair Display',serif; font-style:italic; font-size:15px; line-height:1.6; margin-bottom:8px; }
+  .quote-author { font-size:12px; color:var(--gold); font-weight:600; }
+
+  /* Accordion */
+  .accordion { margin-bottom:8px; }
+  .accordion-head {
+    display:flex; align-items:center; justify-content:space-between;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:12px; padding:14px 18px; cursor:pointer;
+    font-weight:500; font-size:14px; transition:all .2s;
+  }
+  .accordion-head:hover { border-color:rgba(255,255,255,0.15); }
+  .accordion-head.open { border-radius:12px 12px 0 0; border-bottom-color:transparent; }
+  .accordion-arrow { transition:transform .25s; color:var(--muted); }
+  .accordion-head.open .accordion-arrow { transform:rotate(180deg); }
+  .accordion-body {
+    display:none; background:var(--surface);
+    border:1px solid var(--border); border-top:none;
+    border-radius:0 0 12px 12px; padding:16px 18px;
+    font-size:13.5px; color:var(--muted); line-height:1.7;
+  }
+  .accordion-body.open { display:block; }
+
+  /* Quiz */
+  .quiz-section { margin-top:32px; }
+  .quiz-card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding:24px;
+  }
+  .quiz-q { font-size:15px; font-weight:600; margin-bottom:16px; line-height:1.5; }
+  .quiz-options { display:flex; flex-direction:column; gap:8px; }
+  .quiz-opt {
+    padding:12px 16px; border-radius:10px; border:1px solid var(--border);
+    cursor:pointer; font-size:13.5px; transition:all .2s;
+    background:var(--surface2);
+  }
+  .quiz-opt:hover { border-color:rgba(255,255,255,0.2); background:var(--surface); }
+  .quiz-opt.correct { background:rgba(34,197,94,0.1); border-color:#22c55e; color:#4ade80; }
+  .quiz-opt.wrong { background:rgba(239,68,68,0.1); border-color:#ef4444; color:#f87171; }
+  .quiz-feedback { margin-top:14px; padding:12px 16px; border-radius:10px; font-size:13px; display:none; }
+  .quiz-feedback.show { display:block; }
+  .quiz-feedback.good { background:rgba(34,197,94,0.1); color:#4ade80; }
+  .quiz-feedback.bad { background:rgba(239,68,68,0.1); color:#f87171; }
+  .quiz-nav { display:flex; gap:10px; margin-top:16px; justify-content:flex-end; }
+  .btn {
+    padding:9px 20px; border-radius:10px; border:none; cursor:pointer;
+    font-family:'DM Sans',sans-serif; font-weight:600; font-size:13px;
+    transition:all .2s;
+  }
+  .btn-math { background:var(--accent-math); color:#0f0e17; }
+  .btn-philo { background:var(--accent-philo); color:#fff; }
+  .btn-ghost { background:var(--surface2); color:var(--muted); border:1px solid var(--border); }
+  .btn:hover { opacity:.85; transform:translateY(-1px); }
+
+  /* Progress bar */
+  .progress-bar { height:3px; background:var(--surface2); border-radius:2px; overflow:hidden; margin-bottom:20px; }
+  .progress-fill { height:100%; border-radius:2px; transition:width .3s; }
+  .fill-math { background:var(--accent-math); }
+  .fill-philo { background:var(--accent-philo); }
+
+  /* Home dashboard */
+  .home-view {}
+  .welcome-banner {
+    background:linear-gradient(135deg,rgba(229,49,112,0.15),rgba(255,137,6,0.1));
+    border:1px solid rgba(255,255,255,0.08); border-radius:20px;
+    padding:32px 36px; margin-bottom:32px; position:relative; overflow:hidden;
+  }
+  .welcome-banner::after {
+    content:'BAC'; position:absolute; right:-10px; top:-20px;
+    font-family:'Playfair Display',serif; font-size:140px; font-weight:700;
+    color:rgba(255,255,255,0.02); line-height:1;
+  }
+  .welcome-title { font-family:'Playfair Display',serif; font-size:28px; font-weight:700; margin-bottom:6px; }
+  .welcome-sub { color:var(--muted); font-size:14px; }
+
+  .subject-overview { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:32px; }
+  .subject-card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding:24px; cursor:pointer; transition:all .25s;
+    position:relative; overflow:hidden;
+  }
+  .subject-card:hover { transform:translateY(-3px); box-shadow:0 12px 40px rgba(0,0,0,0.4); }
+  .subject-card.math { border-top:3px solid var(--accent-math); }
+  .subject-card.philo { border-top:3px solid var(--accent-philo); }
+  .subject-card-icon { font-size:32px; margin-bottom:12px; }
+  .subject-card-name { font-family:'Playfair Display',serif; font-size:22px; font-weight:700; margin-bottom:4px; }
+  .subject-card-count { color:var(--muted); font-size:13px; }
+
+  .stats-row { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .stat-card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:12px; padding:18px; text-align:center;
+  }
+  .stat-num { font-size:28px; font-weight:700; font-family:'Playfair Display',serif; }
+  .stat-label { font-size:12px; color:var(--muted); margin-top:2px; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width:5px; }
+  ::-webkit-scrollbar-track { background:transparent; }
+  ::-webkit-scrollbar-thumb { background:var(--border); border-radius:10px; }
+
+  /* Animations */
+  @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+  .fadein { animation:fadeUp .35s ease both; }
+
+  @media(max-width:768px) {
+    .sidebar { display:none; }
+    .content { padding:20px; }
+    .subject-overview { grid-template-columns:1fr; }
+    .stats-row { grid-template-columns:1fr 1fr; }
+    header { padding:20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">📚</div>
+    <div>
+      <div class="logo-text">Révision BAC</div>
+      <div class="logo-sub">Terminale · 2026</div>
+    </div>
+  </div>
+  <div class="subject-tabs">
+    <button class="tab-btn active-math" onclick="switchSubject('math',this)">Mathématiques</button>
+    <button class="tab-btn" onclick="switchSubject('philo',this)">Philosophie</button>
+    <button class="tab-btn" onclick="switchSubject('home',this)">Accueil</button>
+  </div>
+</header>
+
+<div class="main">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar"></aside>
+
+  <!-- CONTENT -->
+  <main class="content" id="content"></main>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════════
+const MATH_CHAPTERS = [
+  {
+    id:'exp', icon:'eˣ', title:'Exponentielle',
+    desc:'Propriétés, dérivation, limites et croissances comparées de la fonction exponentielle.',
+    tag:'Analyse',
+    notions:[
+      {
+        id:'exp-props', title:'Propriétés fondamentales',
+        sections:[
+          { type:'defs', items:[
+            { term:'Définition', text:'exp est la seule fonction dérivable sur ℝ telle que f\'=f et f(0)=1.' },
+            { term:'Notation', text:'On note exp(x) = eˣ avec e ≈ 2,7182... La fonction est définie, strictement positive et strictement croissante sur ℝ.' },
+          ]},
+          { type:'formulas', title:'Formules algébriques', items:[
+            'e⁰ = 1',
+            'e¹ = e ≈ 2,718',
+            'eᵃ × eᵇ = eᵃ⁺ᵇ',
+            'eᵃ / eᵇ = eᵃ⁻ᵇ',
+            'e⁻ᵃ = 1/eᵃ',
+            '(eᵃ)ᵐ = eᵐᵃ',
+          ]},
+          { type:'formulas', title:'Stricte croissance', items:[
+            'eᵃ = eᵇ ⟺ a = b',
+            'eᵃ < eᵇ ⟺ a < b',
+          ]},
+          { type:'formulas', title:'Limites & Croissances comparées', items:[
+            'lim (x→+∞) eˣ = +∞',
+            'lim (x→-∞) eˣ = 0',
+            'lim (x→-∞) xⁿeˣ = 0  (croissance comparée)',
+            'lim (x→+∞) eˣ/xⁿ = +∞  (croissance comparée)',
+          ]},
+          { type:'quiz', questions:[
+            { q:'Quelle est la valeur de e⁰ ?', opts:['0','1','e','∞'], ans:1, expl:'Par définition, e⁰ = 1.' },
+            { q:'e³ × e⁻² = ?', opts:['e⁶','e','e⁵','1'], ans:1, expl:'eᵃ × eᵇ = eᵃ⁺ᵇ donc e³ × e⁻² = e³⁻² = e¹ = e.' },
+            { q:'lim(x→-∞) xeˣ = ?', opts:['-∞','0','+∞','1'], ans:1, expl:'Par croissance comparée, xⁿeˣ → 0 quand x→-∞.' },
+          ]},
+        ]
+      },
+      {
+        id:'exp-deriv', title:'Dérivation',
+        sections:[
+          { type:'defs', items:[
+            { term:'Dérivée de eˣ', text:'(eˣ)\' = eˣ  — La fonction exponentielle est sa propre dérivée.' },
+            { term:'Dérivée de e^u(x)', text:'(e^u)\' = u\' × e^u  — Règle de la chaîne appliquée à l\'exponentielle.' },
+          ]},
+          { type:'method', title:'Méthode : Étudier les variations de f(x) = e^u(x)', steps:[
+            { title:'Domaine de définition', desc:'Déterminer Df (e^u est définie partout où u est définie, c\'est-à-dire sur ℝ en général).' },
+            { title:'Calculer la dérivée', desc:'f\'(x) = u\'(x) × e^u(x). Comme e^u > 0 toujours, le signe de f\' est celui de u\'.' },
+            { title:'Signe de la dérivée', desc:'Étudier le signe de u\'(x) sur l\'intervalle.' },
+            { title:'Conclusion', desc:'f est croissante où u\' > 0, décroissante où u\' < 0.' },
+          ]},
+          { type:'quiz', questions:[
+            { q:'La dérivée de f(x) = e^(3x) est :', opts:['3eˣ','3e^(3x)','e^(3x)','3x·e^(3x)'], ans:1, expl:'f\'(x) = u\'·e^u avec u=3x, u\'=3. Donc f\'(x) = 3e^(3x).' },
+            { q:'La dérivée de f(x) = e^(x²) est :', opts:['2x·e^(x²)','x²·eˣ','e^(2x)','2·e^(x²)'], ans:0, expl:'u=x², u\'=2x. Donc f\'=2x·e^(x²).' },
+          ]},
+        ]
+      },
+      {
+        id:'exp-eq', title:'Équations & Inéquations',
+        sections:[
+          { type:'method', title:'Méthode : Résoudre eᵃ = b', steps:[
+            { title:'Si b > 0', desc:'eᵃ = b ⟺ a = ln(b). On applique le logarithme des deux côtés.' },
+            { title:'Si eᵃ = eᵇ', desc:'Par stricte croissance : a = b.' },
+            { title:'Inéquation eᵃ < eᵇ', desc:'Par stricte croissance : a < b. Le sens de l\'inégalité se conserve.' },
+          ]},
+          { type:'formulas', title:'Exemples types', items:[
+            'e^(2x) = 7  ⟹  2x = ln7  ⟹  x = ln7/2',
+            'e^(2x²) = e⁸  ⟹  2x² = 8  ⟹  x = ±2',
+            'e^(4x) < 3  ⟹  4x < ln3  ⟹  x < ln3/4',
+          ]},
+          { type:'quiz', questions:[
+            { q:'Résoudre e^(2x) = e^5', opts:['x=5/2','x=10','x=2,5 et x=-2,5','x=ln5/2'], ans:0, expl:'e^(2x)=e^5 ⟺ 2x=5 ⟺ x=5/2.' },
+          ]},
+        ]
+      },
+    ]
+  },
+  {
+    id:'ln', icon:'ln', title:'Logarithme Népérien',
+    desc:'Propriétés, dérivation, domaines de définition et étude des fonctions logarithmiques.',
+    tag:'Analyse',
+    notions:[
+      {
+        id:'ln-props', title:'Propriétés fondamentales',
+        sections:[
+          { type:'defs', items:[
+            { term:'Définition', text:'ln est la fonction réciproque de exp, définie sur ]0;+∞[. On a : ln(e) = 1, ln(1) = 0.' },
+            { term:'Propriétés sur ]0;+∞[', text:'ln est définie, continue, strictement croissante sur ]0;+∞[.' },
+          ]},
+          { type:'formulas', title:'Formules algébriques', items:[
+            'ln(1) = 0',
+            'ln(e) = 1',
+            'ln(a×b) = ln(a) + ln(b)',
+            'ln(a/b) = ln(a) - ln(b)',
+            'ln(1/a) = -ln(a)',
+            'ln(aⁿ) = n·ln(a)',
+            'ln(√a) = (1/2)ln(a)',
+          ]},
+          { type:'formulas', title:'Limites & Croissances comparées', items:[
+            'lim (x→0⁺) ln(x) = -∞',
+            'lim (x→+∞) ln(x) = +∞',
+            'lim (x→0⁺) xᵐ·ln(x) = 0  (croissance comparée)',
+            'lim (x→+∞) ln(x)/xᵐ = 0  (croissance comparée)',
+          ]},
+          { type:'quiz', questions:[
+            { q:'ln(e²) = ?', opts:['2e','2','e²','1/2'], ans:1, expl:'ln(eⁿ) = n, donc ln(e²) = 2.' },
+            { q:'ln(6) = ln(2) + ?', opts:['ln(4)','ln(3)','2','ln(2)'], ans:1, expl:'ln(a×b)=ln(a)+ln(b), donc ln(6)=ln(2×3)=ln(2)+ln(3).' },
+          ]},
+        ]
+      },
+      {
+        id:'ln-dom', title:'Domaine de définition',
+        sections:[
+          { type:'method', title:'Méthode : Trouver Df de ln(u(x))', steps:[
+            { title:'Identifier u(x)', desc:'Repérer l\'expression à l\'intérieur du ln.' },
+            { title:'Condition nécessaire', desc:'Résoudre u(x) > 0 (ln n\'est défini que pour des réels strictement positifs).' },
+            { title:'Conclusion', desc:'Df = ensemble des x vérifiant u(x) > 0.' },
+          ]},
+          { type:'formulas', title:'Exemples', items:[
+            'f(x) = ln(3x-5)  →  3x-5>0  →  x>5/3  →  Df = ]5/3 ; +∞[',
+            'f(x) = ln(x²-1)  →  x²-1>0  →  x<-1 ou x>1  →  Df = ]-∞;-1[ ∪ ]1;+∞[',
+          ]},
+          { type:'quiz', questions:[
+            { q:'Domaine de définition de f(x) = ln(2x-6) ?', opts:['[3;+∞[',']3;+∞[',']-∞;3[','ℝ'], ans:1, expl:'2x-6>0 ⟺ x>3, donc Df = ]3;+∞[.' },
+          ]},
+        ]
+      },
+      {
+        id:'ln-deriv', title:'Dérivation',
+        sections:[
+          { type:'defs', items:[
+            { term:'Dérivée de ln(x)', text:'(ln x)\' = 1/x  pour x > 0.' },
+            { term:'Dérivée de ln(u)', text:'[ln(u(x))]\' = u\'(x)/u(x)  pour u(x) > 0.' },
+          ]},
+          { type:'method', title:'Méthode : Étudier les variations de ln(u)', steps:[
+            { title:'Domaine', desc:'Résoudre u(x) > 0.' },
+            { title:'Dérivée', desc:'f\'(x) = u\'(x)/u(x). Comme u(x) > 0, le signe de f\' est celui de u\'.' },
+            { title:'Tableau de signes', desc:'Étudier le signe de u\' pour conclure sur les variations.' },
+          ]},
+          { type:'quiz', questions:[
+            { q:'Dérivée de f(x) = ln(x²+1) ?', opts:['1/(x²+1)','2x/(x²+1)','x/(x²+1)','2/(x²+1)'], ans:1, expl:'u=x²+1, u\'=2x. Donc f\'=2x/(x²+1).' },
+          ]},
+        ]
+      },
+    ]
+  },
+  {
+    id:'limites', icon:'lim', title:'Limites de fonctions',
+    desc:'Formes indéterminées, théorèmes des gendarmes et de comparaison, asymptotes.',
+    tag:'Analyse',
+    notions:[
+      {
+        id:'lim-fi', title:'Formes indéterminées',
+        sections:[
+          { type:'defs', items:[
+            { term:'Formes indéterminées (FI)', text:'∞-∞ , 0×∞ , 0/0 , ∞/∞. Ces formes ne permettent pas de conclure directement : il faut lever l\'indétermination.' },
+          ]},
+          { type:'method', title:'Méthode 1 : Factorisation (terme dominant)', steps:[
+            { title:'Identifier le terme de plus haut degré', desc:'Factoriser numérateur et dénominateur par la plus grande puissance de x.' },
+            { title:'Simplifier', desc:'Les termes en 1/x, 1/x², ... tendent vers 0.' },
+            { title:'Conclure', desc:'Calculer la limite de l\'expression simplifiée.' },
+          ]},
+          { type:'method', title:'Méthode 2 : Quantité conjuguée', steps:[
+            { title:'Reconnaitre la forme √a - √b', desc:'Multiplier et diviser par (√a + √b), la quantité conjuguée.' },
+            { title:'Utiliser (a-b)(a+b) = a²-b²', desc:'Le produit simplifie l\'expression sous les racines.' },
+            { title:'Calculer la nouvelle limite', desc:'L\'expression est maintenant calculable directement.' },
+          ]},
+          { type:'quiz', questions:[
+            { q:'lim(x→+∞) (x²-1)/(2x²+3) = ?', opts:['0','1/2','1','∞'], ans:1, expl:'On factorise par x² : (1-1/x²)/(2+3/x²) → 1/2.' },
+          ]},
+        ]
+      },
+      {
+        id:'lim-gend', title:'Théorèmes fondamentaux',
+        sections:[
+          { type:'defs', items:[
+            { term:'Théorème des gendarmes', text:'Si g(x) ≤ f(x) ≤ h(x) et lim g = lim h = L ∈ ℝ, alors lim f = L.' },
+            { term:'Théorème de comparaison', text:'Si f(x) ≤ g(x) et lim f = +∞, alors lim g = +∞. Si lim g = -∞, alors lim f = -∞.' },
+          ]},
+          { type:'method', title:'Méthode : Appliquer le théorème des gendarmes', steps:[
+            { title:'Trouver les fonctions encadrantes', desc:'Partir d\'une inégalité connue (ex: -1 ≤ cos(x) ≤ 1) pour encadrer f.' },
+            { title:'Vérifier que les deux limites sont égales', desc:'Calculer lim g et lim h. Elles doivent toutes deux valoir L ∈ ℝ.' },
+            { title:'Conclure', desc:'D\'après le théorème des gendarmes, lim f = L.' },
+          ]},
+          { type:'quiz', questions:[
+            { q:'Pour montrer lim(x→0) x²cos(1/x) = 0, quelle encadrante utilise-t-on ?', opts:['-x² ≤ x²cos(1/x) ≤ x²','−1 ≤ x²cos(1/x) ≤ 1','−x ≤ f ≤ x','−cos ≤ f ≤ cos'], ans:0, expl:'Comme -1 ≤ cos(1/x) ≤ 1, on multiplie par x² ≥ 0 : -x² ≤ x²cos(1/x) ≤ x². Les deux bornes → 0.' },
+          ]},
+        ]
+      },
+      {
+        id:'lim-asymp', title:'Asymptotes',
+        sections:[
+          { type:'defs', items:[
+            { term:'Asymptote verticale x=a', text:'Si lim(x→a) f(x) = ±∞. Les candidats : points d\'annulation du dénominateur.' },
+            { term:'Asymptote horizontale y=b', text:'Si lim(x→±∞) f(x) = b ∈ ℝ.' },
+            { term:'Asymptote oblique y=ax+b', text:'Si lim(x→±∞) f(x)/x = a ∈ ℝ* et lim(x→±∞) [f(x)-ax] = b ∈ ℝ.' },
+          ]},
+          { type:'quiz', questions:[
+            { q:'f(x) = 3x/(x+1). Asymptote horizontale ?', opts:['y=0','y=3','x=-1','y=1'], ans:1, expl:'lim(x→±∞) 3x/(x+1) = lim 3/(1+1/x) = 3. Donc y=3 est l\'asymptote horizontale.' },
+          ]},
+        ]
+      },
+    ]
+  },
+  {
+    id:'suites', icon:'uₙ', title:'Les Suites',
+    desc:'Suites arithmétiques, géométriques, convergence, théorèmes de limite.',
+    tag:'Analyse',
+    notions:[
+      {
+        id:'suites-arith', title:'Suites arithmétiques',
+        sections:[
+          { type:'defs', items:[
+            { term:'Définition', text:'Suite (uₙ) arithmétique de raison r si uₙ₊₁ = uₙ + r pour tout n.' },
+            { term:'Formule explicite', text:'uₙ = u₀ + n×r  (ou uₙ = u₁ + (n-1)×r si u₁ est le premier terme).' },
+            { term:'Somme', text:'u₀ + u₁ + ... + uₙ = (n+1)(u₀+uₙ)/2 = (nombre de termes) × (moyenne des extrêmes).' },
+          ]},
+          { type:'formulas', title:'Sens de variation', items:[
+            'r > 0  →  suite croissante',
+            'r < 0  →  suite décroissante',
+            'r = 0  →  suite constante',
+            'lim uₙ = +∞ si r > 0,  -∞ si r < 0',
+          ]},
+          { type:'quiz', questions:[
+            { q:'Suite arithmétique : u₀=3, r=5. Valeur de u₄ ?', opts:['23','20','18','25'], ans:0, expl:'u₄ = u₀ + 4r = 3 + 4×5 = 23.' },
+          ]},
+        ]
+      },
+      {
+        id:'suites-geo', title:'Suites géométriques',
+        sections:[
+          { type:'defs', items:[
+            { term:'Définition', text:'Suite (uₙ) géométrique de raison q si uₙ₊₁ = uₙ × q pour tout n, avec uₙ ≠ 0.' },
+            { term:'Formule explicite', text:'uₙ = u₀ × qⁿ.' },
+            { term:'Somme (q≠1)', text:'u₀ + u₁ + ... + uₙ = u₀ × (1-qⁿ⁺¹)/(1-q).' },
+          ]},
+          { type:'formulas', title:'Limites géométriques', items:[
+            'q ≤ -1  →  pas de limite',
+            '-1 < q < 1  →  uₙ → 0',
+            'q = 1  →  uₙ = u₀',
+            'q > 1  →  uₙ → +∞',
+          ]},
+          { type:'quiz', questions:[
+            { q:'Suite géométrique u₀=2, q=3. Valeur de u₃ ?', opts:['54','18','27','56'], ans:0, expl:'u₃ = u₀×q³ = 2×27 = 54.' },
+          ]},
+        ]
+      },
+      {
+        id:'suites-conv', title:'Convergence & Théorèmes',
+        sections:[
+          { type:'defs', items:[
+            { term:'Suite convergente', text:'Suite admettant une limite finie L ∈ ℝ.' },
+            { term:'Suite croissante + majorée', text:'⟹ Convergente (théorème fondamental).' },
+            { term:'Suite décroissante + minorée', text:'⟹ Convergente (théorème fondamental).' },
+            { term:'Théorème du point fixe', text:'Si (uₙ) converge vers ℓ et uₙ₊₁ = f(uₙ), alors f(ℓ) = ℓ.' },
+          ]},
+          { type:'method', title:'Méthode : Récurrence', steps:[
+            { title:'Initialisation', desc:'Vérifier la propriété P au rang n₀ (souvent n=0 ou n=1).' },
+            { title:'Hérédité', desc:'Supposer Pₙ vraie pour un rang n fixé. Montrer que Pₙ₊₁ est vraie.' },
+            { title:'Conclusion', desc:'P₀ vraie et Pₙ⟹Pₙ₊₁, donc Pₙ vraie pour tout n ≥ n₀.' },
+          ]},
+          { type:'quiz', questions:[
+            { q:'Une suite croissante et majorée est :', opts:['Divergente','Convergente','Sans limite','Géométrique'], ans:1, expl:'Toute suite croissante et majorée est convergente (théorème de la limite monotone).' },
+          ]},
+        ]
+      },
+    ]
+  },
+  {
+    id:'integrales', icon:'∫', title:'Calcul Intégral',
+    desc:'Intégrales, primitives, intégration par parties, valeur moyenne, aire entre courbes.',
+    tag:'Analyse',
+    notions:[
+      {
+        id:'int-calc', title:'Calcul d\'une intégrale',
+        sections:[
+          { type:'defs', items:[
+            { term:'Définition', text:'∫ₐᵇ f(x)dx = [F(x)]ₐᵇ = F(b) - F(a), où F est une primitive de f.' },
+            { term:'Valeur moyenne', text:'μ = (1/(b-a)) × ∫ₐᵇ f(x)dx.' },
+          ]},
+          { type:'formulas', title:'Primitives usuelles', items:[
+            'f = k  →  F = kx + C',
+            'f = xⁿ (n≠-1)  →  F = xⁿ⁺¹/(n+1) + C',
+            'f = 1/x  →  F = ln|x| + C',
+            'f = eˣ  →  F = eˣ + C',
+            'f = cos(x)  →  F = sin(x) + C',
+            'f = sin(x)  →  F = -cos(x) + C',
+            'f = u\'eᵘ  →  F = eᵘ + C',
+            'f = u\'/u  →  F = ln|u| + C',
+          ]},
+          { type:'quiz', questions:[
+            { q:'∫₀¹ x² dx = ?', opts:['1/3','1/2','1','2/3'], ans:0, expl:'[x³/3]₀¹ = 1/3 - 0 = 1/3.' },
+          ]},
+        ]
+      },
+      {
+        id:'int-ipp', title:'Intégration par parties',
+        sections:[
+          { type:'defs', items:[
+            { term:'Formule IPP', text:'∫ₐᵇ u(x)v\'(x)dx = [u(x)v(x)]ₐᵇ - ∫ₐᵇ u\'(x)v(x)dx.' },
+          ]},
+          { type:'method', title:'Méthode : Choisir u et v\'', steps:[
+            { title:'Choix stratégique de u', desc:'Choisir u qui se simplifie en dérivant (polynôme, ln...).' },
+            { title:'Choix de v\'', desc:'Choisir v\' qui s\'intègre facilement (eˣ, cos, sin...).' },
+            { title:'Appliquer la formule', desc:'Calculer [uv]ₐᵇ puis la nouvelle intégrale ∫u\'v.' },
+          ]},
+          { type:'formulas', title:'Exemple : ∫₀¹ xeˣ dx', items:[
+            'u = x  →  u\' = 1',
+            'v\' = eˣ  →  v = eˣ',
+            '∫₀¹ xeˣ dx = [xeˣ]₀¹ - ∫₀¹ eˣ dx = e - [eˣ]₀¹ = e - (e-1) = 1',
+          ]},
+        ]
+      },
+    ]
+  },
+  {
+    id:'probas', icon:'P(A)', title:'Probabilités',
+    desc:'Probabilités conditionnelles, loi binomiale, arbres et indépendance.',
+    tag:'Probabilités',
+    notions:[
+      {
+        id:'proba-cond', title:'Probabilités conditionnelles',
+        sections:[
+          { type:'defs', items:[
+            { term:'Probabilité conditionnelle', text:'P_B(A) = P(A∩B) / P(B), avec P(B) > 0. Probabilité de A sachant B.' },
+            { term:'Probabilités totales', text:'P(A) = P(A∩B) + P(A∩B̄) = P(B)×P_B(A) + P(B̄)×P_B̄(A).' },
+            { term:'Indépendance', text:'A et B sont indépendants si P(A∩B) = P(A)×P(B).' },
+          ]},
+          { type:'quiz', questions:[
+            { q:'P(A)=0,4, P(B)=0,5, P(A∩B)=0,2. Calcul de P_B(A) ?', opts:['0,4','0,5','0,8','0,2'], ans:0, expl:'P_B(A) = P(A∩B)/P(B) = 0,2/0,5 = 0,4.' },
+          ]},
+        ]
+      },
+      {
+        id:'proba-binom', title:'Loi binomiale',
+        sections:[
+          { type:'defs', items:[
+            { term:'Schéma de Bernoulli', text:'n épreuves identiques et indépendantes, chacune avec probabilité p de succès.' },
+            { term:'Loi binomiale X ~ B(n,p)', text:'P(X=k) = C(n,k) × pᵏ × (1-p)ⁿ⁻ᵏ.' },
+            { term:'Espérance et Variance', text:'E(X) = np  ;  V(X) = np(1-p)  ;  σ(X) = √(np(1-p)).' },
+          ]},
+          { type:'formulas', title:'Formules pratiques', items:[
+            'P(X ≤ k) = somme calculatrice',
+            'P(X > k) = 1 - P(X ≤ k)',
+            'P(X ≥ k) = 1 - P(X ≤ k-1)',
+          ]},
+          { type:'quiz', questions:[
+            { q:'X ~ B(10 ; 0,5). Espérance E(X) = ?', opts:['5','2,5','10','0,5'], ans:0, expl:'E(X) = np = 10 × 0,5 = 5.' },
+          ]},
+        ]
+      },
+    ]
+  },
+  {
+    id:'derivation', icon:'f\'', title:'Dérivation',
+    desc:'Taux d\'accroissement, formules de dérivées, tangentes, variations.',
+    tag:'Analyse',
+    notions:[
+      {
+        id:'deriv-formules', title:'Formules de dérivées',
+        sections:[
+          { type:'defs', items:[
+            { term:'Taux d\'accroissement', text:'T(h) = [f(a+h) - f(a)] / h. Si lim(h→0) T(h) existe et est finie, f est dérivable en a et f\'(a) = lim T(h).' },
+            { term:'Tangente en x=a', text:'y = f\'(a)(x-a) + f(a).' },
+          ]},
+          { type:'formulas', title:'Dérivées usuelles', items:[
+            'f = k  →  f\' = 0',
+            'f = xⁿ  →  f\' = nxⁿ⁻¹',
+            'f = √x  →  f\' = 1/(2√x)',
+            'f = 1/x  →  f\' = -1/x²',
+            'f = eˣ  →  f\' = eˣ',
+            'f = ln(x)  →  f\' = 1/x',
+            'f = sin(x)  →  f\' = cos(x)',
+            'f = cos(x)  →  f\' = -sin(x)',
+          ]},
+          { type:'formulas', title:'Dérivées composées', items:[
+            '(u+v)\' = u\' + v\'',
+            '(uv)\' = u\'v + uv\'',
+            '(u/v)\' = (u\'v - uv\')/v²',
+            '(u^n)\' = n·u\'·u^(n-1)',
+            '(√u)\' = u\'/(2√u)',
+            '(1/u)\' = -u\'/u²',
+            '(eᵘ)\' = u\'eᵘ',
+            '(ln u)\' = u\'/u',
+          ]},
+          { type:'quiz', questions:[
+            { q:'Dérivée de f(x) = x³ - 2x + 5 ?', opts:['3x² - 2','3x² - 2x','x² - 2','3x² + 5'], ans:0, expl:'f\'(x) = 3x² - 2.' },
+            { q:'Dérivée de f(x) = (2x+1)⁴ ?', opts:['4(2x+1)³','8(2x+1)³','2(2x+1)³','(2x+1)³'], ans:1, expl:'u=2x+1, u\'=2. f\'=4×2×(2x+1)³=8(2x+1)³.' },
+          ]},
+        ]
+      },
+    ]
+  },
+  {
+    id:'espace', icon:'xyz', title:'Géométrie dans l\'espace',
+    desc:'Vecteurs, plans, droites, produit scalaire, orthogonalité et distances.',
+    tag:'Géométrie',
+    notions:[
+      {
+        id:'espace-vect', title:'Vecteurs & colinéarité',
+        sections:[
+          { type:'defs', items:[
+            { term:'Coordonnées de AB⃗', text:'AB⃗ = (x_B - x_A ; y_B - y_A ; z_B - z_A).' },
+            { term:'Vecteurs colinéaires', text:'u⃗ et v⃗ sont colinéaires ⟺ il existe k∈ℝ tel que u⃗ = k·v⃗.' },
+            { term:'3 points alignés', text:'A, B, C alignés ⟺ AB⃗ et AC⃗ colinéaires.' },
+            { term:'Milieu de [AB]', text:'I = ((x_A+x_B)/2 ; (y_A+y_B)/2 ; (z_A+z_B)/2).' },
+          ]},
+          { type:'quiz', questions:[
+            { q:'A(1,2,3) et B(4,5,6). Coordonnées de AB⃗ ?', opts:['(3,3,3)','(5,7,9)','(1,2,3)','(-3,-3,-3)'], ans:0, expl:'AB⃗ = (4-1; 5-2; 6-3) = (3,3,3).' },
+          ]},
+        ]
+      },
+      {
+        id:'espace-scalaire', title:'Produit scalaire',
+        sections:[
+          { type:'defs', items:[
+            { term:'Formule coordonnées', text:'u⃗·v⃗ = xx\' + yy\' + zz\'.' },
+            { term:'Formule cosinus', text:'u⃗·v⃗ = ‖u⃗‖ × ‖v⃗‖ × cos(θ).' },
+            { term:'Orthogonalité', text:'u⃗ ⊥ v⃗ ⟺ u⃗·v⃗ = 0.' },
+            { term:'Norme', text:'‖u⃗‖ = √(x²+y²+z²).' },
+          ]},
+          { type:'quiz', questions:[
+            { q:'u⃗=(1,-2,3) et v⃗=(2,1,0). u⃗·v⃗ = ?', opts:['0','5','4','-1'], ans:0, expl:'1×2 + (-2)×1 + 3×0 = 2-2+0 = 0. Les vecteurs sont orthogonaux !' },
+          ]},
+        ]
+      },
+    ]
+  },
+];
+
+// ══════════════════════════════════════════════════
+// PHILOSOPHY DATA
+// ══════════════════════════════════════════════════
+const PHILO_CHAPTERS = [
+  {
+    id:'bonheur', icon:'☀️', title:'Le Bonheur',
+    desc:'Définitions du bonheur, distinction plaisir/bonheur, conceptions philosophiques.',
+    tag:'Éthique',
+    notions:[
+      {
+        id:'bh-def', title:'Définitions & Distinctions',
+        sections:[
+          { type:'defs', items:[
+            { term:'Bonheur', text:'État de satisfaction global, durable, qui provient d\'un jugement sur la vie en général. Différent du simple plaisir ponctuel.' },
+            { term:'Plaisir', text:'Satisfaction partielle, éphémère, liée à une situation précise.' },
+            { term:'Désir', text:'Expérience d\'un manque, tension vers ce qui n\'est pas encore là.' },
+            { term:'Eudaimonia (Aristote)', text:'La "vie bonne", vie accomplie selon la vertu et la raison. Le bonheur comme activité de l\'âme conforme à la vertu.' },
+          ], philo:true},
+          { type:'philosophers', items:[
+            { name:'Aristote', era:'IVe s. av. J.-C.', idea:'Le bonheur suprême est la contemplation (theoria), activité de la raison pure. Le bonheur est une activité, non un état passif.' },
+            { name:'Kant', era:'XVIIIe siècle', idea:'Le bonheur est un idéal de l\'imagination, non de la raison. On ne peut pas définir universellement ce qui rend heureux. Le devoir prime sur la recherche du bonheur.' },
+            { name:'Épicure', era:'IIIe s. av. J.-C.', idea:'Le bonheur = ataraxie (absence de troubles) + aponie (absence de douleurs). Il faut distinguer plaisirs nécessaires, naturels non nécessaires, et vains.' },
+          ]},
+          { type:'quote', text:'"Le bonheur est un idéal, non de la raison, mais de l\'imagination."', author:'Kant, Fondements de la métaphysique des mœurs' },
+          { type:'quiz', questions:[
+            { q:'Selon Aristote, quelle est la forme la plus haute du bonheur ?', opts:['Les plaisirs sensibles','La contemplation (theoria)','La richesse matérielle','L\'amitié'], ans:1, expl:'Pour Aristote, la contemplation est l\'activité la plus haute car elle est propre à l\'homme (usage de la raison) et la plus durable.' },
+            { q:'L\'ataraxie selon Épicure désigne :', opts:['Le plaisir des sens','L\'absence de troubles de l\'âme','La richesse','La gloire'], ans:1, expl:'L\'ataraxie est la tranquillité de l\'âme, absence de troubles. Avec l\'aponie (absence de douleur corporelle), elle constitue le bonheur selon Épicure.' },
+          ]},
+        ]
+      },
+    ]
+  },
+  {
+    id:'conscience', icon:'🧠', title:'Conscience & Liberté',
+    desc:'Conscience réflexive, libre-arbitre, identité du moi, déterminisme.',
+    tag:'Philosophie du sujet',
+    notions:[
+      {
+        id:'cs-def', title:'La conscience',
+        sections:[
+          { type:'defs', items:[
+            { term:'Conscience spontanée', text:'Fait d\'être en éveil, présent à soi et au monde. Même les animaux la possèdent dans une certaine mesure.' },
+            { term:'Conscience réflexive', text:'Conscience d\'être conscient : je sais que c\'est moi qui pense, ressens. Propre à l\'être humain.' },
+            { term:'Introspection', text:'Acte d\'examiner ses propres états mentaux depuis l\'intérieur.' },
+          ], philo:true},
+          { type:'philosophers', items:[
+            { name:'Descartes', era:'XVIIe siècle', idea:'"Je pense, donc je suis" (cogito ergo sum). La conscience de soi est la seule certitude indubitable. Le doute méthodique mène à la vérité.' },
+            { name:'Hume', era:'XVIIIe siècle', idea:'Le "moi" n\'est qu\'un faisceau de perceptions changeantes. Pas d\'identité fixe : illusion du moi permanent.' },
+            { name:'Freud', era:'XIXe-XXe s.', idea:'L\'inconscient détermine nos actes à notre insu. La conscience n\'est que la partie émergée de l\'iceberg psychique.' },
+          ]},
+          { type:'quote', text:'"Je pense, donc je suis."', author:'Descartes, Discours de la méthode' },
+          { type:'quiz', questions:[
+            { q:'Selon Descartes, quelle est la vérité indubitable ?', opts:['Le monde extérieur existe','Je pense, donc je suis','Dieu existe','Les mathématiques sont vraies'], ans:1, expl:'Même en doutant de tout, je ne peux douter que je doute. Douter est penser, donc j\'existe : cogito ergo sum.' },
+          ]},
+        ]
+      },
+      {
+        id:'lib-def', title:'La liberté & le libre-arbitre',
+        sections:[
+          { type:'defs', items:[
+            { term:'Liberté d\'action', text:'Pouvoir réaliser ses choix dans le monde réel, absence d\'obstacle extérieur.' },
+            { term:'Libre-arbitre', text:'Capacité à faire des choix intentionnels, autonomes, sans contrainte intérieure.' },
+            { term:'Déterminisme', text:'Thèse selon laquelle tous nos actes sont causalement déterminés par des facteurs antérieurs (biologie, inconscient, société...).' },
+          ], philo:true},
+          { type:'philosophers', items:[
+            { name:'Sartre', era:'XXe siècle', idea:'"L\'existence précède l\'essence" : l\'homme est condamné à être libre. Pas de nature fixée. Nous sommes responsables de tout ce que nous sommes.' },
+            { name:'Schopenhauer', era:'XIXe siècle', idea:'Le caractère d\'un individu est invariable : l\'homme déploie un caractère fixé. Liberté très limitée.' },
+            { name:'Spinoza', era:'XVIIe siècle', idea:'Nous ne sommes jamais libres de nos désirs, seulement conscients de nos appétits, ignorants des causes qui nous déterminent.' },
+          ]},
+          { type:'quiz', questions:[
+            { q:'Pour Sartre, "l\'existence précède l\'essence" signifie :', opts:['L\'homme a une nature fixée à la naissance','L\'homme se définit par ses choix et actes','La liberté est une illusion','Le déterminisme est vrai'], ans:1, expl:'Sartre s\'oppose à l\'essentialisme : il n\'y a pas de nature humaine prédéfinie. L\'homme se construit par ses choix.' },
+          ]},
+        ]
+      },
+    ]
+  },
+  {
+    id:'devoir', icon:'⚖️', title:'Le Devoir & la Morale',
+    desc:'Fondements de la morale, impératif catégorique, relativisme moral.',
+    tag:'Éthique',
+    notions:[
+      {
+        id:'dv-def', title:'Définitions morales',
+        sections:[
+          { type:'defs', items:[
+            { term:'Devoir', text:'Action qu\'un sujet se représente comme nécessaire, indépendamment de ses désirs.' },
+            { term:'Morale', text:'Ensemble de valeurs et normes indiquant ce que nous devons faire. Le Bien = ce qu\'on doit faire, le Mal = ce qu\'on doit éviter.' },
+            { term:'Jugement moral', text:'Jugement portant sur le devoir-être : il dit ce qui doit être, pas ce qui est.' },
+            { term:'Relativisme moral', text:'Thèse : il n\'y a pas de morale universelle. Le bien et le mal varient selon les cultures.' },
+          ], philo:true},
+          { type:'philosophers', items:[
+            { name:'Kant', era:'XVIIIe siècle', idea:'Impératif catégorique : "Agis uniquement d\'après la maxime qui fait que tu puisses vouloir en même temps qu\'elle devienne une loi universelle." La morale est universelle, fondée sur la raison.' },
+            { name:'Montaigne', era:'XVIe siècle', idea:'"Chacun appelle barbarie ce qui n\'est pas de son usage." Défense du relativisme culturel : nos jugements moraux sont relatifs à notre culture.' },
+            { name:'Lévi-Strauss', era:'XXe siècle', idea:'L\'ethnocentrisme (juger les autres cultures à l\'aune de la sienne) est une illusion. Toutes les cultures ont leur cohérence propre.' },
+          ]},
+          { type:'quote', text:'"Agis seulement d\'après la maxime grâce à laquelle tu peux vouloir en même temps qu\'elle devienne une loi universelle."', author:'Kant, Fondements de la métaphysique des mœurs' },
+          { type:'quiz', questions:[
+            { q:'L\'impératif catégorique de Kant est :', opts:['Un conseil pratique','Un ordre conditionnel','Un commandement moral universel et inconditionnel','Une règle culturelle'], ans:2, expl:'L\'impératif catégorique est universel et inconditionnel : il vaut pour tout être raisonnable, indépendamment de ses désirs.' },
+            { q:'Le relativisme moral affirme que :', opts:['Il existe une morale universelle','Le bien et le mal sont relatifs aux cultures','Kant a raison','La raison fonde la morale'], ans:1, expl:'Le relativisme moral soutient que les valeurs morales varient selon les cultures, il n\'y a pas de norme universelle.' },
+          ]},
+        ]
+      },
+    ]
+  },
+  {
+    id:'art', icon:'🎨', title:'L\'Art',
+    desc:'Rapport contemplatif, l\'artiste comme révélateur, beau et jugement esthétique.',
+    tag:'Esthétique',
+    notions:[
+      {
+        id:'art-def', title:'L\'art et notre rapport au monde',
+        sections:[
+          { type:'defs', items:[
+            { term:'Rapport utilitaire', text:'Rapport au monde où tout est instrument, moyen pour une fin pratique.' },
+            { term:'Rapport contemplatif', text:'L\'art nous arrache à l\'utilité et nous permet de percevoir les choses pour elles-mêmes, avec attention.' },
+            { term:'Le Beau', text:'Pour Kant : le jugement de goût est subjectif mais prétend à l\'universalité ("c\'est beau" = "tout le monde devrait trouver ça beau").' },
+          ], philo:true},
+          { type:'philosophers', items:[
+            { name:'Bergson', era:'XIXe-XXe s.', idea:'L\'artiste "lève le voile que notre quotidien jette sur le monde." Nos besoins pratiques nous aveuglent. L\'art révèle ce que la perception ordinaire masque.' },
+            { name:'Kant', era:'XVIIIe siècle', idea:'Le jugement esthétique est désintéressé : on juge beau ce qui plaît sans concept ni intérêt pratique. Il prétend à l\'universalité sans la garantir.' },
+            { name:'Hegel', era:'XIXe siècle', idea:'L\'art est une manifestation sensible de l\'Idée (du spirituel). L\'art révèle la vérité sous forme sensible.' },
+          ]},
+          { type:'quote', text:'"L\'artiste est un homme qui voit mieux que les autres car il regarde la réalité les yeux ouverts."', author:'Bergson' },
+          { type:'quiz', questions:[
+            { q:'Selon Bergson, pourquoi nos besoins pratiques limitent-ils notre perception ?', opts:['Ils nous rendent trop intelligents','Ils nous font voir les choses comme des étiquettes/outils, non pour elles-mêmes','Ils développent notre sens artistique','Ils n\'ont aucun impact'], ans:1, expl:'Bergson explique que l\'utilité schématise notre perception : on voit "chaise", non l\'objet dans toute sa singularité. L\'artiste rompt ce filtre.' },
+          ]},
+        ]
+      },
+    ]
+  },
+  {
+    id:'technique', icon:'⚙️', title:'Technique & Nature',
+    desc:'La technique peut-elle maîtriser la nature ? Travail, humanité et aliénation.',
+    tag:'Philosophie sociale',
+    notions:[
+      {
+        id:'tech-def', title:'Technique & maîtrise de la nature',
+        sections:[
+          { type:'defs', items:[
+            { term:'Technique (sens large)', text:'Ensemble des procédés et savoir-faire permettant de transformer le monde pour satisfaire des besoins.' },
+            { term:'Nature (sens anthropologique)', text:'Tout ce qui existe indépendamment de toute intervention humaine (rivière, forêt, cycles naturels...).' },
+            { term:'Travail', text:'Activité par laquelle l\'homme transforme la nature pour subvenir à ses besoins. Marx : le travail est l\'essence de l\'homme.' },
+          ], philo:true},
+          { type:'philosophers', items:[
+            { name:'Descartes', era:'XVIIe siècle', idea:'Grâce à la technique, l\'homme doit se rendre "maître et possesseur de la nature." Programme moderne de domination de la nature par la science.' },
+            { name:'Heidegger', era:'XXe siècle', idea:'La technique moderne "arraisonne" la nature : la réduit à un fonds disponible et exploitable. Danger : l\'homme lui-même est menacé.' },
+            { name:'Marx', era:'XIXe siècle', idea:'Le travail est l\'activité par laquelle l\'homme se réalise et transforme la nature. Mais le capitalisme aliène le travailleur de son travail.' },
+          ]},
+          { type:'quiz', questions:[
+            { q:'Selon Heidegger, la technique moderne :', opts:['Libère l\'homme de la nature','Arraisonne la nature et la réduit à un stock exploitable','Respecte la nature','Développe la créativité'], ans:1, expl:'Heidegger critique la technique moderne qui "arraisonne" (Gestell) la nature : elle n\'est plus un don mais un stock à exploiter.' },
+          ]},
+        ]
+      },
+    ]
+  },
+  {
+    id:'etat', icon:'🏛️', title:'L\'État & la Justice',
+    desc:'Légitimité de l\'État, contrat social, justice et droit.',
+    tag:'Philosophie politique',
+    notions:[
+      {
+        id:'etat-def', title:'L\'État',
+        sections:[
+          { type:'defs', items:[
+            { term:'L\'État', text:'Ensemble des institutions qui organisent la société au sein d\'un territoire. Il a le monopole de la violence légitime (Weber).' },
+            { term:'Légitimité', text:'Une autorité est légitime si elle est reconnue comme ayant le droit d\'exercer le pouvoir (≠ simplement imposée par la force).' },
+            { term:'Contrat social', text:'Théorie : les individus renoncent à une partie de leur liberté naturelle pour former une société organisée. Fondement de l\'autorité politique.' },
+          ], philo:true},
+          { type:'philosophers', items:[
+            { name:'Hobbes', era:'XVIIe siècle', idea:'Sans État, l\'homme est un loup pour l\'homme. État de nature = guerre de tous contre tous. Le Léviathan (État absolu) est nécessaire pour garantir la paix.' },
+            { name:'Rousseau', era:'XVIIIe siècle', idea:'L\'homme naît bon mais la société le corrompt. Le contrat social doit exprimer la volonté générale (bien commun), non la somme des intérêts particuliers.' },
+            { name:'Locke', era:'XVIIe siècle', idea:'Les hommes ont des droits naturels (vie, liberté, propriété). L\'État a pour mission de les protéger. Droit à la résistance si l\'État les viole.' },
+          ]},
+          { type:'quiz', questions:[
+            { q:'Pour Hobbes, sans État, la vie est :', opts:['Heureuse et libre','Solitaire, brutale et courte','Juste et équitable','Paisible'], ans:1, expl:'Hobbes décrit l\'état de nature comme "solitary, poor, nasty, brutish, and short" : guerre perpétuelle. L\'État est indispensable.' },
+          ]},
+        ]
+      },
+    ]
+  },
+  {
+    id:'religion', icon:'✝️', title:'La Religion',
+    desc:'Croyance en Dieu, preuves et critiques, foi et raison.',
+    tag:'Métaphysique',
+    notions:[
+      {
+        id:'rel-def', title:'Croyance & Raison',
+        sections:[
+          { type:'defs', items:[
+            { term:'Religion', text:'1) Distinction sacré/profane. 2) Croyances (dogmes) en êtres surnaturels. 3) Pratiques (rites, cultes) et communauté.' },
+            { term:'Preuve ontologique', text:'Dieu est le plus parfait des êtres. L\'existence est une perfection. Donc Dieu existe (Anselme, Descartes).' },
+            { term:'Foi', text:'Adhésion à une vérité non démontrable par la raison seule. Pour Pascal : le "pari" est rationnel.' },
+          ], philo:true},
+          { type:'philosophers', items:[
+            { name:'Pascal', era:'XVIIe siècle', idea:'Le pari de Pascal : il est rationnel de croire en Dieu car si Dieu existe et que je crois, je gagne l\'infini. Si je ne crois pas et qu\'il existe, je perds tout.' },
+            { name:'Nietzsche', era:'XIXe siècle', idea:'"Dieu est mort." La mort de Dieu signifie l\'effondrement des valeurs morales traditionnelles. L\'homme doit créer de nouvelles valeurs.' },
+            { name:'Feuerbach', era:'XIXe siècle', idea:'La religion est une projection : l\'homme projette ses qualités idéales dans un être divin. Dieu est une création humaine.' },
+          ]},
+          { type:'quote', text:'"Dieu est mort ! Dieu reste mort ! Et c\'est nous qui l\'avons tué !"', author:'Nietzsche, Le Gai Savoir' },
+          { type:'quiz', questions:[
+            { q:'Le pari de Pascal soutient que :', opts:['La foi est irrationnelle','Il est rationnel de croire en Dieu même sans preuve','L\'athéisme est la position la plus sage','La raison prouve l\'existence de Dieu'], ans:1, expl:'Pascal utilise un raisonnement probabiliste : le gain espéré de la croyance (vie éternelle) surpasse infiniment le coût (quelques plaisirs terrestres).' },
+          ]},
+        ]
+      },
+    ]
+  },
+  {
+    id:'langage', icon:'💬', title:'Le Langage',
+    desc:'Langage et pensée, communication, limites du langage.',
+    tag:'Philosophie du langage',
+    notions:[
+      {
+        id:'lang-def', title:'Langage & Pensée',
+        sections:[
+          { type:'defs', items:[
+            { term:'Langage', text:'Système de signes permettant d\'exprimer la pensée et de communiquer.' },
+            { term:'Lien langage/pensée', text:'Hegel : vouloir penser sans les mots est une tentative "insensée". Le langage structure et rend possible la pensée.' },
+            { term:'Signe linguistique (Saussure)', text:'Unité de signifiant (son) + signifié (concept). Le lien est arbitraire : il n\'y a pas de relation naturelle entre le mot et la chose.' },
+          ], philo:true},
+          { type:'philosophers', items:[
+            { name:'Hegel', era:'XIXe siècle', idea:'Sans les mots, la pensée reste confuse et indéterminée. "Vouloir penser sans les mots est une tentative insensée" — le langage donne forme à la pensée.' },
+            { name:'Wittgenstein', era:'XXe siècle', idea:'"Les limites de mon langage sont les limites de mon monde." Ce qui ne peut être dit clairement doit être tu (premier Wittgenstein).' },
+            { name:'Bergson', era:'XIXe-XXe s.', idea:'Le langage découpe et fige la réalité vivante. Les mots sont des étiquettes générales qui trahissent la singularité de l\'expérience.' },
+          ]},
+          { type:'quote', text:'"Les limites de mon langage signifient les limites de mon propre monde."', author:'Wittgenstein, Tractatus logico-philosophicus' },
+          { type:'quiz', questions:[
+            { q:'Selon Hegel, penser sans les mots est :', opts:['La vraie liberté de penser','Une tentative insensée','L\'idéal de la philosophie','Possible pour les génies'], ans:1, expl:'Hegel soutient que le langage n\'est pas qu\'un outil d\'expression : il construit la pensée. Sans mots, la pensée reste obscure et indéterminée.' },
+          ]},
+        ]
+      },
+    ]
+  },
+  {
+    id:'temps', icon:'⏳', title:'Le Temps',
+    desc:'Nature du temps, passé/présent/futur, mémoire et durée.',
+    tag:'Métaphysique',
+    notions:[
+      {
+        id:'temps-def', title:'Qu\'est-ce que le temps ?',
+        sections:[
+          { type:'defs', items:[
+            { term:'Trois dimensions du temps', text:'Le passé (ce qui n\'est plus), le présent (ce qui est), le futur (ce qui n\'est pas encore). Saint Augustin : seul le présent existe vraiment.' },
+            { term:'Durée (Bergson)', text:'Le temps vécu intérieurement, flux continu et indivisible. Différent du temps mesuré par les horloges (temps spatialisé, artificiel).' },
+            { term:'Temps objectif', text:'Le temps scientifique, mesurable, homogène. Newton : temps absolu, universel, indépendant des événements.' },
+          ], philo:true},
+          { type:'philosophers', items:[
+            { name:'Saint Augustin', era:'IVe-Ve siècle', idea:'"Qu\'est-ce que le temps ? Si personne ne me le demande, je le sais. Si je veux l\'expliquer, je ne le sais plus." Seul le présent existe : présent du passé (mémoire), présent du présent (attention), présent du futur (attente).' },
+            { name:'Bergson', era:'XIXe-XXe s.', idea:'La "durée" est le temps vécu, flux continu que l\'intelligence découpe artificiellement. L\'intuition seule peut saisir le temps réel.' },
+            { name:'Heidegger', era:'XXe siècle', idea:'L\'être humain est un "être-vers-la-mort". L\'angoisse face à la mort révèle notre temporalité fondamentale : nous sommes finis.' },
+          ]},
+          { type:'quote', text:'"Qu\'est-ce donc que le temps ? Si personne ne me le demande, je le sais. Si je cherche à l\'expliquer à quelqu\'un qui me pose la question, je ne le sais plus."', author:'Saint Augustin, Confessions' },
+          { type:'quiz', questions:[
+            { q:'Pour Bergson, la "durée" est :', opts:['Le temps mesuré par les horloges','Le temps vécu intérieurement, flux continu','Le temps passé uniquement','Une illusion'], ans:1, expl:'Bergson distingue la durée (temps vécu, qualitatif, indivisible) du temps spatialisé (temps des horloges, quantitatif, artificiel).' },
+          ]},
+        ]
+      },
+    ]
+  },
+];
+
+// ══════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════
+let state = {
+  subject: 'math',
+  activeChapter: null,
+  activeNotion: null,
+  quizState: {},
+};
+
+// ══════════════════════════════════════════════════
+// RENDER
+// ══════════════════════════════════════════════════
+function switchSubject(sub, btn) {
+  state.subject = sub;
+  state.activeChapter = null;
+  state.activeNotion = null;
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.classList.remove('active-math','active-philo');
+  });
+  if(sub==='math') btn.classList.add('active-math');
+  else if(sub==='philo') btn.classList.add('active-philo');
+  renderSidebar();
+  renderContent();
+}
+
+function renderSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  if(state.subject === 'home') { sidebar.innerHTML=''; return; }
+  const chapters = state.subject==='math' ? MATH_CHAPTERS : PHILO_CHAPTERS;
+  const cls = state.subject==='math' ? 'math' : 'philo';
+  let html = `<div class="sidebar-label">${state.subject==='math'?'Mathématiques':'Philosophie'}</div>`;
+  chapters.forEach(ch => {
+    const isActive = state.activeChapter === ch.id;
+    html += `<div class="sidebar-item ${isActive?'active-'+cls:''}" onclick="selectChapter('${ch.id}')">
+      <span class="sidebar-dot dot-${cls}"></span>
+      <span>${ch.title}</span>
+    </div>`;
+    if(isActive && ch.notions) {
+      ch.notions.forEach(n => {
+        const nActive = state.activeNotion === n.id;
+        html += `<div class="sidebar-item ${nActive?'active-'+cls:''}" style="padding-left:36px;font-size:13px" onclick="selectNotion('${n.id}','${ch.id}')">
+          ↳ ${n.title}
+        </div>`;
+      });
+    }
+  });
+  sidebar.innerHTML = html;
+}
+
+function renderContent() {
+  const content = document.getElementById('content');
+  if(state.subject==='home') { renderHome(); return; }
+  if(state.activeNotion) { renderNotionDetail(); return; }
+  if(state.activeChapter) { renderChapterView(); return; }
+  renderSubjectHome();
+}
+
+function renderHome() {
+  const content = document.getElementById('content');
+  content.innerHTML = `
+    <div class="home-view fadein">
+      <div class="welcome-banner">
+        <div class="welcome-title">Bienvenue dans ton espace de révision</div>
+        <div class="welcome-sub">Sélectionne une matière pour commencer · Toutes tes fiches sont ici 🎯</div>
+      </div>
+      <div class="subject-overview">
+        <div class="subject-card math" onclick="switchSubject('math',document.querySelectorAll('.tab-btn')[0])">
+          <div class="subject-card-icon">∑</div>
+          <div class="subject-card-name">Mathématiques</div>
+          <div class="subject-card-count">${MATH_CHAPTERS.length} chapitres · Analyse & Géométrie</div>
+        </div>
+        <div class="subject-card philo" onclick="switchSubject('philo',document.querySelectorAll('.tab-btn')[1])">
+          <div class="subject-card-icon">φ</div>
+          <div class="subject-card-name">Philosophie</div>
+          <div class="subject-card-count">${PHILO_CHAPTERS.length} chapitres · Notions & Auteurs</div>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-num" style="color:var(--accent-math)">${MATH_CHAPTERS.reduce((a,c)=>a+c.notions.length,0)}</div>
+          <div class="stat-label">Notions de maths</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" style="color:var(--accent-philo)">${PHILO_CHAPTERS.reduce((a,c)=>a+c.notions.length,0)}</div>
+          <div class="stat-label">Notions de philo</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" style="color:var(--gold)">${PHILO_CHAPTERS.filter(c=>c.notions.some(n=>n.sections.some(s=>s.type==='philosophers'))).length}</div>
+          <div class="stat-label">Chapitres avec philosophes</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderSubjectHome() {
+  const content = document.getElementById('content');
+  const chapters = state.subject==='math' ? MATH_CHAPTERS : PHILO_CHAPTERS;
+  const cls = state.subject==='math' ? 'math' : 'philo';
+  const color = state.subject==='math' ? 'var(--accent-math)' : 'var(--accent-philo)';
+  let html = `<div class="fadein">
+    <div class="chapter-header">
+      <div class="chapter-tag tag-${cls}">${state.subject==='math'?'📐 Mathématiques':'🧠 Philosophie'}</div>
+      <div class="chapter-title">${state.subject==='math'?'Toutes les notions de Maths':'Toutes les notions de Philo'}</div>
+      <div class="chapter-desc">Sélectionne un chapitre pour accéder aux fiches, méthodes et quiz.</div>
+    </div>
+    <div class="cards-grid">`;
+  chapters.forEach(ch => {
+    html += `<div class="notion-card ${cls==='philo'?'philo-card':''}" onclick="selectChapter('${ch.id}')">
+      <div class="card-icon">${ch.icon}</div>
+      <div class="card-title">${ch.title}</div>
+      <div class="card-preview">${ch.desc}</div>
+      <div class="card-meta">
+        <span class="card-badge badge-${cls}">${ch.tag}</span>
+        <span style="font-size:11px;color:var(--muted)">${ch.notions.length} notion${ch.notions.length>1?'s':''}</span>
+      </div>
+    </div>`;
+  });
+  html += `</div></div>`;
+  content.innerHTML = html;
+}
+
+function selectChapter(id) {
+  state.activeChapter = id;
+  state.activeNotion = null;
+  renderSidebar();
+  renderChapterView();
+}
+
+function renderChapterView() {
+  const content = document.getElementById('content');
+  const chapters = state.subject==='math' ? MATH_CHAPTERS : PHILO_CHAPTERS;
+  const ch = chapters.find(c=>c.id===state.activeChapter);
+  if(!ch) return;
+  const cls = state.subject==='math' ? 'math' : 'philo';
+  let html = `<div class="fadein">
+    <div class="chapter-header">
+      <div class="chapter-tag tag-${cls}">${ch.icon} ${ch.tag}</div>
+      <div class="chapter-title">${ch.title}</div>
+      <div class="chapter-desc">${ch.desc}</div>
+    </div>
+    <div class="cards-grid">`;
+  ch.notions.forEach(n => {
+    const quizCount = n.sections.filter(s=>s.type==='quiz').reduce((a,s)=>a+s.questions.length,0);
+    html += `<div class="notion-card ${cls==='philo'?'philo-card':''}" onclick="selectNotion('${n.id}','${ch.id}')">
+      <div class="card-icon">${cls==='math'?'📝':'💡'}</div>
+      <div class="card-title">${n.title}</div>
+      <div class="card-preview">${n.sections.map(s=>s.type==='defs'?s.items[0].term:'').filter(Boolean).slice(0,2).join(' · ')}</div>
+      <div class="card-meta">
+        <span class="card-badge badge-${cls}">${n.sections.length} section${n.sections.length>1?'s':''}</span>
+        ${quizCount?`<span style="font-size:11px;color:var(--muted)">🎯 ${quizCount} question${quizCount>1?'s':''}</span>`:''}
+      </div>
+    </div>`;
+  });
+  html += `</div></div>`;
+  content.innerHTML = html;
+}
+
+function selectNotion(nid, chid) {
+  state.activeChapter = chid;
+  state.activeNotion = nid;
+  state.quizState = {};
+  renderSidebar();
+  renderNotionDetail();
+}
+
+function renderNotionDetail() {
+  const content = document.getElementById('content');
+  const chapters = state.subject==='math' ? MATH_CHAPTERS : PHILO_CHAPTERS;
+  const ch = chapters.find(c=>c.id===state.activeChapter);
+  const n = ch?.notions.find(x=>x.id===state.activeNotion);
+  if(!n) return;
+  const cls = state.subject==='math' ? 'math' : 'philo';
+  let html = `<div class="fadein">
+    <button class="back-btn" onclick="selectChapter('${ch.id}')">← ${ch.title}</button>
+    <div class="chapter-header">
+      <div class="chapter-tag tag-${cls}">${ch.icon} ${ch.title}</div>
+      <div class="chapter-title">${n.title}</div>
+    </div>`;
+
+  n.sections.forEach((sec,si) => {
+    if(sec.type==='defs') {
+      html += `<div class="notion-section">
+        <div class="notion-section-title">Définitions & Concepts</div>`;
+      sec.items.forEach(it => {
+        html += `<div class="def-block ${sec.philo||n.sections.some(s=>s.philo)?'philo':''}">
+          <div class="def-term">${it.term}</div>
+          <div class="def-text">${it.text}</div>
+        </div>`;
+      });
+      html += `</div>`;
+    }
+    else if(sec.type==='formulas') {
+      html += `<div class="notion-section">
+        <div class="notion-section-title">${sec.title||'Formules'}</div>
+        <div class="formula-block">`;
+      sec.items.forEach(f => { html += `<div>▸ ${f}</div>`; });
+      html += `</div></div>`;
+    }
+    else if(sec.type==='method') {
+      html += `<div class="notion-section">
+        <div class="notion-section-title">${sec.title||'Méthode'}</div>
+        <div class="method-steps">`;
+      sec.steps.forEach((step,i) => {
+        html += `<div class="method-step">
+          <div class="step-num ${cls==='philo'?'philo':''}">${i+1}</div>
+          <div class="step-content">
+            <div class="step-title">${step.title}</div>
+            <div class="step-desc">${step.desc}</div>
+          </div>
+        </div>`;
+      });
+      html += `</div></div>`;
+    }
+    else if(sec.type==='philosophers') {
+      html += `<div class="notion-section">
+        <div class="notion-section-title">Philosophes clés</div>
+        <div class="author-row">`;
+      sec.items.forEach(a => {
+        html += `<div class="author-card">
+          <div class="author-name">${a.name}</div>
+          <div class="author-era">${a.era}</div>
+          <div class="author-idea">${a.idea}</div>
+        </div>`;
+      });
+      html += `</div></div>`;
+    }
+    else if(sec.type==='quote') {
+      html += `<div class="quote-block">
+        <div class="quote-text">${sec.text}</div>
+        <div class="quote-author">— ${sec.author}</div>
+      </div>`;
+    }
+    else if(sec.type==='quiz') {
+      const qid = `quiz-${si}`;
+      html += renderQuizSection(sec.questions, qid, cls);
+    }
+  });
+
+  html += `</div>`;
+  content.innerHTML = html;
+}
+
+function renderQuizSection(questions, qid, cls) {
+  if(!state.quizState[qid]) state.quizState[qid] = { cur:0, answered:false };
+  const qs = state.quizState[qid];
+  const q = questions[qs.cur];
+  const total = questions.length;
+  let html = `<div class="notion-section quiz-section">
+    <div class="notion-section-title">Quiz de révision</div>
+    <div class="quiz-card" id="${qid}">
+      <div class="progress-bar"><div class="progress-fill fill-${cls}" style="width:${((qs.cur+1)/total*100)}%"></div></div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:12px">Question ${qs.cur+1} / ${total}</div>
+      <div class="quiz-q">${q.q}</div>
+      <div class="quiz-options">`;
+  q.opts.forEach((opt,i) => {
+    let extra = '';
+    if(qs.answered) {
+      if(i===q.ans) extra = ' correct';
+      else if(i===qs.chosen) extra = ' wrong';
+    }
+    html += `<div class="quiz-opt${extra}" onclick="answerQuiz('${qid}',${i},${q.ans},'${encodeURIComponent(q.expl)}')">${opt}</div>`;
+  });
+  html += `</div>
+      <div class="quiz-feedback ${qs.answered?(qs.chosen===q.ans?'good show':'bad show'):''}" id="${qid}-fb">
+        ${qs.answered?`${qs.chosen===q.ans?'✓ Correct !':'✗ Incorrect.'} ${decodeURIComponent(q.expl||'')}`:''}</div>
+      <div class="quiz-nav">`;
+  if(qs.cur>0) html += `<button class="btn btn-ghost" onclick="navQuiz('${qid}',-1,'${cls}')">← Précédent</button>`;
+  if(qs.cur<total-1) html += `<button class="btn btn-${cls}" onclick="navQuiz('${qid}',1,'${cls}')">Suivant →</button>`;
+  else html += `<button class="btn btn-${cls}" onclick="resetQuiz('${qid}','${cls}')">Recommencer 🔄</button>`;
+  html += `</div></div></div>`;
+  return html;
+}
+
+function answerQuiz(qid, chosen, ans, expl) {
+  if(state.quizState[qid]?.answered) return;
+  state.quizState[qid].answered = true;
+  state.quizState[qid].chosen = chosen;
+  const card = document.getElementById(qid);
+  if(!card) return;
+  const opts = card.querySelectorAll('.quiz-opt');
+  opts.forEach((o,i) => {
+    if(i===ans) o.classList.add('correct');
+    else if(i===chosen) o.classList.add('wrong');
+  });
+  const fb = document.getElementById(qid+'-fb');
+  fb.className = `quiz-feedback show ${chosen===ans?'good':'bad'}`;
+  fb.textContent = (chosen===ans?'✓ Correct ! ':'✗ Incorrect. ') + decodeURIComponent(expl);
+}
+
+function navQuiz(qid, dir, cls) {
+  const qs = state.quizState[qid];
+  qs.cur += dir;
+  qs.answered = false;
+  qs.chosen = undefined;
+  // Re-render the notion detail to refresh quiz
+  renderNotionDetail();
+}
+
+function resetQuiz(qid, cls) {
+  state.quizState[qid] = { cur:0, answered:false };
+  renderNotionDetail();
+}
+
+function toggleAccordion(el) {
+  el.classList.toggle('open');
+  const body = el.nextElementSibling;
+  body.classList.toggle('open');
+}
+
+// ══════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════
+switchSubject('home', document.querySelectorAll('.tab-btn')[2]);
+// Default open maths
+setTimeout(()=>{ switchSubject('math', document.querySelectorAll('.tab-btn')[0]); },100);
+</script>
+</body>
+</html>
